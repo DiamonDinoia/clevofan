@@ -24,6 +24,11 @@ check_dkms_conf()
 	objname=$(basename "$objtarget" | sed "s/\\\$(name)/$name/")
 	[ -n "$builtname" ] && [ -n "$objname" ] || return 1
 	[ "$builtname" = "$objname" ] || return 1
+
+	# dkms 3.4.5 warns "Deprecated feature: CLEAN" for any CLEAN other than
+	# true; it removes the build tree itself before each build.
+	clean=$(sed -n 's/^CLEAN=//p' "$dkmsconf" | tr -d '"')
+	case $clean in '' | true | /bin/true | /usr/bin/true) ;; *) return 1 ;; esac
 }
 
 check_dkms_conf "$root/dkms.conf" "$root/debian/changelog" "$root/Makefile"
@@ -43,5 +48,11 @@ if check_dkms_conf "$tmp/name-drift.conf" "$root/debian/changelog" "$root/Makefi
 	echo "FAIL  positive control: a mismatched BUILT_MODULE_NAME passed the check"; exit 1
 fi
 
-echo "ok    dkms.conf PACKAGE_VERSION matches debian/changelog, BUILT_MODULE_NAME matches obj-m"
-echo "ok    positive controls: version drift and BUILT_MODULE_NAME drift both fail the check"
+cp "$root/dkms.conf" "$tmp/clean.conf"
+echo 'CLEAN="make clean"' >>"$tmp/clean.conf"
+if check_dkms_conf "$tmp/clean.conf" "$root/debian/changelog" "$root/Makefile"; then
+	echo "FAIL  positive control: a CLEAN directive passed the check"; exit 1
+fi
+
+echo "ok    dkms.conf PACKAGE_VERSION matches debian/changelog, BUILT_MODULE_NAME matches obj-m, no CLEAN"
+echo "ok    positive controls: version drift, BUILT_MODULE_NAME drift and a CLEAN directive all fail the check"

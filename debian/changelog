@@ -1,3 +1,10 @@
+clevofan-dkms (1.1+diamon4) unstable; urgency=low
+
+  * dkms.conf: drop CLEAN. dkms 3.4.5 removes the build tree itself before
+    each build and warns "Deprecated feature: CLEAN" on every autoinstall.
+
+ -- Marco Barbone <mbarbone@flatironinstitute.org>  Wed, 09 Dec 2026 14:12:17 -0500
+
 clevofan-dkms (1.1+diamon3) unstable; urgency=medium
 
   * Reload the module on install: the old Juno package's postinst ran
