@@ -33,7 +33,7 @@ build=$(mktemp -d)
 trap 'rm -rf "$build"' EXIT
 cp "$deb" "$build/"
 
-"$engine" run --rm -i -v "$build:/build:ro" -e "VERSION=$version" \
+"$engine" run --rm -i -e DEBIAN_FRONTEND=noninteractive -v "$build:/build:ro" -e "VERSION=$version" \
     debian:sid bash -eo pipefail <<'SCRIPT'
 sed -i 's/^Components: main$/Components: main contrib non-free non-free-firmware/' \
     /etc/apt/sources.list.d/debian.sources
